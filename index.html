@@ -594,9 +594,9 @@ const F = (type,name,cx,cy,w,d,rot=0,color) => ({id:uid(),type,name,cx,cy,w,d,ro
 
 function defaultFurniture(){ return [
  F('rug','羊毛地毯',6030,10050,3980,3400,0,'#d9c8b4'),
- F('sofa','米色沙发',4200,9950,3000,1000,270,'#d4bea8'),
- F('backcab','高低书柜',3475,9950,3000,350,270,'#a8815f'),
- F('coffeetable','黄铜茶几',5520,9950,1360,760,90,'#bb854c'),
+ F('sofa','米色沙发',5378,9950,3000,1000,270,'#d4bea8'),
+ F('cabinet','标准储物柜',3500,9950,3000,400,270,'#a8815f'),
+ F('coffeetable','黄铜茶几',6698,9950,1360,760,90,'#bb854c'),
  F('sidetable','边几',6420,11360,440,440,0,'#584437'),
  F('armchair','休闲椅',7360,11360,880,860,135,'#e4d6c7'),
  F('floorlamp','落地灯',8370,11740,400,400,0,'#795738'),
@@ -683,10 +683,12 @@ function defaultState(){
   return {furniture:defaultFurniture(), rooms, demolished:[], measures:[]};
 }
 
-const STORE = 'ljf-e165-study-v10';
+const STORE = 'ljf-e165-living-v11';
 function load(){
   try { let s = JSON.parse(localStorage.getItem(STORE));
     if (!s) {
+      s = JSON.parse(localStorage.getItem('ljf-e165-study-v10'));
+      if(!s){
       s = JSON.parse(localStorage.getItem('ljf-e165-backcab-v9'));
       if(!s){
       s = JSON.parse(localStorage.getItem('ljf-e165-closet-v8'));
@@ -731,6 +733,12 @@ function load(){
         const replaceNames=['岩板餐桌','餐椅','双人工作台','书房矮柜','整墙书柜','绿植','阅读灯'];
         const inTarget=f=>(f.name==='岩板餐桌'||(f.name==='餐椅'&&f.cy>=5500&&f.cy<=7600)||(f.name==='双人工作台'&&f.cx>7000)||f.name==='书房矮柜'||f.name==='整墙书柜'||(f.name==='绿植'&&f.cy<1500)||(f.name==='阅读灯'&&f.cy<1500));
         s.furniture=s.furniture.filter(f=>!inTarget(f)).concat(defs.filter(inTarget));
+      }
+      }
+      if(Array.isArray(s?.furniture)){
+        const defs=defaultFurniture();
+        const inLiving=f=>f.name==='米色沙发'||f.name==='高低书柜'||f.name==='标准储物柜'||f.name==='黄铜茶几';
+        s.furniture=s.furniture.filter(f=>!inLiving(f)).concat(defs.filter(inLiving));
       }
     }
     for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='餐边柜'&&f.cx===8580&&f.cy===6580)f.name='家庭储物中心'; if (s && Array.isArray(s.furniture)) return fixState(s); } catch(e) {}
@@ -1036,6 +1044,20 @@ function renderRanges(){
   }
   const legend=[tr('平开 90°','Swing 90°'),tr('抽屉 / 下翻','Pull / drop'),tr('推拉 · 不外摆','Sliding'),tr('余量不足 40 cm','Under 40 cm')+' · '+tight,tr('可能碰撞','Possible clash')+' · '+blocked];
   svg+='<path d="M11380 8590h1020m-920 -70l-100 70 100 70m820 -140l100 70 -100 70M11985 7740v700m-60 -610l60 -90 60 90m-120 520l60 90 60 -90" fill="none" stroke="#087c67" stroke-width="28"/>';
+  {
+    const cab=state.furniture.find(f=>f.name==='标准储物柜');
+    const sofa=state.furniture.find(f=>f.type==='sofa');
+    if(cab&&sofa){
+      const xCab=cab.cx+cab.d/2, xSofa=sofa.cx-sofa.d/2, yAnn=cab.cy, doorW=Math.round(cab.w/Math.max(1,Math.round(cab.w/500)));
+      const gap=Math.round(xSofa-xCab), clear=Math.round(xSofa-(xCab+doorW));
+      if(gap>0){
+        svg+='<g pointer-events="none"><path d="M'+xCab+' '+yAnn+'H'+xSofa+'" stroke="#126fa1" stroke-width="20" stroke-dasharray="48 30"/>'+
+          '<path d="M'+(xCab+doorW)+' '+(yAnn-120)+'v240" stroke="#126fa1" stroke-width="20"/>'+
+          '<rect x="'+(xCab+gap/2-470)+'" y="'+(yAnn-240)+'" width="940" height="190" rx="28" fill="#fffdf9" fill-opacity=".92" stroke="#126fa1" stroke-width="14"/>'+
+          '<text x="'+(xCab+gap/2)+'" y="'+(yAnn-110)+'" font-size="112" font-weight="600" text-anchor="middle" fill="#126fa1">过道 '+gap+' / 开门余量 '+clear+' mm</text></g>';
+      }
+    }
+  }
   svg+='<g transform="translate(50 100)"><rect width="2670" height="2980" rx="130" fill="#fffdf9" stroke="#d6c4aa" stroke-width="18"/><text x="180" y="370" font-weight="700" font-size="245" fill="#43362c">'+tr('柜门范围 · 估算','Cabinet clearances')+'</text>';
   legend.push(tr('开放格 · 无柜门','Open shelves'));
   legend.forEach((v,i)=>{const y=740+i*310;svg+='<path d="M190 '+(y-70)+'h300" stroke="'+(Object.values(colors)[i]||'#625441')+'" stroke-width="50" '+(i===5?'stroke-dasharray="40 35"':'')+'/><text x="610" y="'+y+'" font-size="195" fill="#43362c">'+v+'</text>'});
