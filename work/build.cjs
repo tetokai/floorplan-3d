@@ -237,7 +237,8 @@ html=html.replace("'餐边柜':'Sideboard'","'餐边柜':'Sideboard', '家庭储
 const mod=html.split('<script type="module">')[1].split('</script>')[0];
 const bundle=require('esbuild').buildSync({stdin:{contents:mod,resolveDir:process.cwd()},nodePaths:[process.env.NODE_PATH],minify:true,bundle:true,write:false,format:'iife'}).outputFiles[0].text;
 html=html.replace(mod,()=>bundle).replace('<html',()=> '<!--\n'+read('fork/LICENSE')+'\nThree.js\n'+read(process.env.NODE_PATH+'/three/LICENSE')+'\n-->\n<html');
-fs.writeFileSync('../outputs/index.html',html);
+html=html.replace('    <div class="grp only2d" id="tools">','    <a class="btn" style="background:#795438;color:white;text-decoration:none" target="_blank" rel="noopener" data-en="Render" href="warm.html">效果图</a>\n    <div class="grp only2d" id="tools">');
+fs.writeFileSync('../outputs/index.html',html.replace('href="warm.html"','href="../warm.html"'));
 
 
 
