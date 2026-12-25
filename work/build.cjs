@@ -144,9 +144,14 @@ a[656]=a[656].replace("case 'cabinet': case 'shoecab': return rc(x,y,w,d,c) + ln
       return rc(x,y,w,d,c)+rc(x+12,y+12,576,d-24,'#d5e3e5','rx="10"')+rc(x+612,y+12,566,d-24,'#d5e3e5','rx="10"')
         +ln(-290,y,-290,y+d)+ln(300,y,300,y+d)+ln(x,y+d,x+w,y+d);
     }
+    if(name==='高低柜'){
+      return rc(x,y,w,d,c)+rc(x+12,y+12,976,d-24,'#d5e3e5','rx="10"')+rc(x+2012,y+12,976,d-24,'#d5e3e5','rx="10"')
+        +ln(-500,y,-500,y+d)+ln(500,y,500,y+d)+ln(x,y+d,x+w,y+d);
+    }
     case 'shoecab': return rc(x,y,w,d,c) + ln(x,y+d,x+w,y);`);
 a[741]=a[741].replace("font-size=\"${['pegunit','shoerack'].includes(f.type)?135:fs}\"","font-size=\"${['pegunit','shoerack'].includes(f.type)?135:f.name==='家庭储物中心'?66:fs}\"");
-a[1844]=a[1844].replace("const cm = mat(c, {roughness:.55}), fz = d/2 - .02;", "const cm = mat(c, {roughness:.55}), fz = d/2 - .02;\n"+read('storage.js'));
+a[1844]=a[1844].replace("const cm = mat(c, {roughness:.55}), fz = d/2 - .02;", "const cm = mat(c, {roughness:.55}), fz = d/2 - .02;\n"+read('storage.js')+read('highlow.js'));
+a[1023]+=`\${f.name==='高低柜'?'<div class="muted" style="margin:8px 0;line-height:1.65">'+tr('两侧高柜：下实木门 + 上玻璃门<br>中间矮柜：实木门 + 石材台面','Two tall towers: wood doors below, glass doors above<br>Low centre: wood doors + stone top')+'</div>':''}`;
 a[1023]+=`\${f.name==='家庭储物中心'?'<div class="muted" style="margin:8px 0;line-height:1.65">'+tr('上层：酒水 · 备用餐具 · 囤货<br>中层：咖啡机 · 饮水机 · 茶具<br>下层：抽屉 · 零食 · 厨房小家电','Upper: wine · spare tableware · stock<br>Middle: coffee · water dispenser · tea set<br>Lower: drawers · snacks · small appliances')+'</div>':''}`;
 // Finishes for the photo-matched 3D view
 a[1645]=read('finishes.js')+'\n'+a[1645];
@@ -255,14 +260,14 @@ html=html.replace('ljf-e165-left-south-v2','ljf-e165-living-v11')
       }
       if(Array.isArray(s?.furniture)){
         const defs=defaultFurniture();
-        const inLiving=f=>f.name==='米色沙发'||f.name==='高低书柜'||f.name==='标准储物柜'||f.name==='黄铜茶几';
+        const inLiving=f=>f.name==='米色沙发'||f.name==='高低书柜'||f.name==='标准储物柜'||f.name==='高低柜'||f.name==='黄铜茶几';
         s.furniture=s.furniture.filter(f=>!inLiving(f)).concat(defs.filter(inLiving));
       }
     }
     for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';`);
 }
-html=html.replace("'餐边柜':'Sideboard'","'餐边柜':'Sideboard', '家庭储物中心':'Family Storage Center'")
- .replace("for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';","for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='餐边柜'&&f.cx===8580&&f.cy===6580)f.name='家庭储物中心';");
+html=html.replace("'餐边柜':'Sideboard'","'餐边柜':'Sideboard', '家庭储物中心':'Family Storage Center', '高低柜':'High-Low Cabinet'")
+ .replace("for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';","for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='餐边柜'&&f.cx===8580&&f.cy===6580)f.name='家庭储物中心';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='标准储物柜'&&f.cx===3500&&f.cy===9950)f.name='高低柜';");
 // Only migrate untouched coordinates from the previous default layout.
 html=html.replace(" if (s && Array.isArray(s.furniture)) return fixState(s);",`
     if(s && Array.isArray(s.furniture)){

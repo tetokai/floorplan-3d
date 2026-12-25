@@ -43,7 +43,7 @@ function renderRanges(){
           // 下层左 600 三层抽屉（平面按一层计），右侧两组对开门；上层玻璃门投影相同
           draw(1,352,-590,600);
           config.push({n:2,side:0,offset:-295,width:590},{n:2,side:0,offset:295,width:590});
-        }else if(f.name==='石材背景墙')draw(3);else{swing(N(500));draw(N(500))}break;
+        }else if(f.name==='高低柜'){swing(6);}else if(f.name==='石材背景墙')draw(3);else{swing(N(500));draw(N(500))}break;
       case 'pantry':case 'coldcol':swing(1,f.cy===5335||f.cy===3290?-1:1);break;
       case 'counter':
         if(f.name==='转角地柜'){
@@ -103,7 +103,7 @@ function renderRanges(){
   const legend=[tr('平开 90°','Swing 90°'),tr('抽屉 / 下翻','Pull / drop'),tr('推拉 · 不外摆','Sliding'),tr('余量不足 40 cm','Under 40 cm')+' · '+tight,tr('可能碰撞','Possible clash')+' · '+blocked];
   svg+='<path d="M11380 8590h1020m-920 -70l-100 70 100 70m820 -140l100 70 -100 70M11985 7740v700m-60 -610l60 -90 60 90m-120 520l60 90 60 -90" fill="none" stroke="#087c67" stroke-width="28"/>';
   {
-    const cab=state.furniture.find(f=>f.name==='标准储物柜');
+    const cab=state.furniture.find(f=>f.name==='高低柜'||f.name==='标准储物柜');
     const sofa=state.furniture.find(f=>f.type==='sofa');
     if(cab&&sofa){
       const xCab=cab.cx+cab.d/2, xSofa=sofa.cx-sofa.d/2, yAnn=cab.cy, doorW=Math.round(cab.w/Math.max(1,Math.round(cab.w/500)));
