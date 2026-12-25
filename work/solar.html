@@ -5,7 +5,9 @@
     <b>北京 · 三楼日照</b><br>
     <label>北京时间 <input type="date" id="solarDate"></label><br>
     <span id="solarAngles"></span><br><strong id="solarStatus"></strong><hr>
-    <label>三楼地面离地 <input id="floorHeight" style="width:65px" type="number" step=".1" min="0" value="6"> m</label><br>
-    <label>南侧楼高 <input id="southHeight" style="width:65px" type="number" min="0" placeholder="未填"> m</label><br>
-    <label>南侧楼距 <input id="southDistance" style="width:65px" type="number" min="0" placeholder="未填"> m</label><br>
-    <small>图上方按正北。离地高度为估值。楼高和楼距均填写后，按等地坪、东西向连续前楼估算遮挡。未计树木和其他楼栋。</small></div></div>
+    <label>三楼地面离地 <input id="floorHeight" style="width:65px" type="number" step=".1" min="0" value="6.2"> m</label><hr>
+<div style="display:grid;grid-template-columns:1fr 72px 72px;gap:5px"><b>估算位置</b><span>楼高 m</span><span>南距 m</span>
+<span>正南</span><input aria-label="正南楼高" id="southHeight" type="number" min="0" step="any" value="29.8"><input aria-label="正南南距" id="southDistance" type="number" min="0" step="any" value="48">
+<span>东南近楼</span><input aria-label="东南近楼楼高" id="nearHeight" type="number" min="0" step="any" value="45.75"><input aria-label="东南近楼南距" id="nearDistance" type="number" min="0" step="any" value="16">
+<span>东南远楼</span><input aria-label="东南远楼楼高" id="farHeight" type="number" min="0" step="any" value="26.82"><input aria-label="东南远楼南距" id="farDistance" type="number" min="0" step="any" value="43">
+</div><small>按图上北、地坪齐平估算。南距为南窗至楼体北沿的南北向距离，并非斜距。楼高填 0 可排除该栋。未计退台、屋面构筑物、树木及其他楼栋。</small></div></div>

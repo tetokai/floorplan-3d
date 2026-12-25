@@ -158,12 +158,14 @@ set(1673,1675,"  } else if (kind==='marble'||kind==='bathStone'||kind==='tile800
 a[1683]+="if(kind==='walnut')t.rotation=Math.PI/4;";
 a[2293]=a[2293].replace('floorMat(state.rooms[r.id].mat)',"floorMat(r.id==='bath' && state.rooms[r.id].mat==='antislip'?'bathStone':state.rooms[r.id].mat)");
 a[1567]=a[1567].replace('#34312d','#483224').replace('#f4f1eb','#e6dace').replace('#5d6166','#564738');
+a[1559]=a[1559].replace('far:60','far:195');
+a[1560]=a[1560].replace('-0.0004','-0.00012');
 a[278]=read('solar.html');
 a[2291]+='\n  buildShade(top);';
 set(2395,2400,read('solar.js'));
 a[2647]=a[2647].replace('+e.target.value','Math.round(e.target.value*12)/12')+`
   solarDate.defaultValue=solarDate.value;
-  for(const el of [solarDate,$('#floorHeight'),$('#southHeight'),$('#southDistance')])el.oninput=()=>{if(sun)applyLight()};
+  for(const el of document.querySelectorAll('#solarPanel input'))el.oninput=()=>{if(sun)applyLight()};
 `;
 a[2401]=a[2401].replace('0xf2eee7','0xfff8f2');
 a[1944]=a[1944].replace('roughness:.35','roughness:.26,metalness:.64');
