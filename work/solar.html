@@ -1,0 +1,11 @@
+    <div class="grp only3d"><button class="btn" popovertarget="solarPanel" data-en="Sunlight ▾">日照 ▾</button>
+    <label class="range"><input type="range" aria-label="北京时间" id="sun" min="4" max="21" step=".08333333333333333" value="10" style="width:106px"><span id="sunT">10:00</span></label>
+    <div id="solarPanel" popover style="margin:0;inset:12% 12px auto auto;width:min(300px,84vw);max-height:75vh;overflow:auto;border:1px solid #d6cabe;border-radius:14px;padding:18px;background:#fffaf4;color:#473c31;box-shadow:0 10px 35px #281c1226;font:14px/1.9 system-ui;white-space:normal">
+    <button class="btn" style="float:right" popovertarget="solarPanel" aria-label="关闭">×</button>
+    <b>北京 · 三楼日照</b><br>
+    <label>北京时间 <input type="date" id="solarDate"></label><br>
+    <span id="solarAngles"></span><br><strong id="solarStatus"></strong><hr>
+    <label>三楼地面离地 <input id="floorHeight" style="width:65px" type="number" step=".1" min="0" value="6"> m</label><br>
+    <label>南侧楼高 <input id="southHeight" style="width:65px" type="number" min="0" placeholder="未填"> m</label><br>
+    <label>南侧楼距 <input id="southDistance" style="width:65px" type="number" min="0" placeholder="未填"> m</label><br>
+    <small>图上方按正北。离地高度为估值。楼高和楼距均填写后，按等地坪、东西向连续前楼估算遮挡。未计树木和其他楼栋。</small></div></div>
