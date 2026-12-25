@@ -21,9 +21,106 @@ const neighbors=[
   {name:'东南近楼',left:19,right:63,depth:17},
   {name:'东南远楼',left:61,right:127,depth:16}
 ];
+// Project each building onto the facade at sill or window-head height.
+const southWindows=WINS.filter(r=>r[1]===12400).map(([x,,X,,sill],i)=>({
+  name:['南次卧','客厅','主卧'][i], left:wx(x), right:wx(X), sill:sill/1000
+}));
+function shadowsAt({east,up,south},height){
+  const spans=[];
+  for(const b of neighbors){
+    if(!b.mesh.visible)continue;
+    const end=Math.min(b.near+b.depth,(b.roof-height)*south/up);
+    if(end<=b.near)continue;
+    const p=b.near*east/south,q=end*east/south;
+    spans.push({left:b.left-Math.max(p,q),right:b.right-Math.min(p,q),name:b.name});
+  }
+  return spans.sort((a,b)=>a.left-b.left);
+}
+function overlapsWindow(span,w){return span.left<w.right&&span.right>w.left}
+function receivesSun(w,spans){
+  let edge=w.left;
+  for(const s of spans){
+    if(s.left>edge)break;
+    edge=Math.max(edge,s.right);
+  }
+  return edge<w.right;
+}
+function clearWindows(pos){
+  return !shadowsAt(pos,southWindows[0].sill).some(s=>southWindows.some(w=>overlapsWindow(s,w)));
+}
+function daylightRanges(day){
+  const lists=[[],[],[],[]];
+  // Six-second samples. Round the displayed endpoints independently from the totals.
+  for(let tick=0;tick<14400;tick++){
+    const pos=solarPosition(day,(tick+.5)/600);
+    if(pos.up<=0||pos.south<=0)continue;
+    const spans=shadowsAt(pos,2.4);
+    for(let i=0;i<4;i++){
+      if(i===3?!clearWindows(pos):!receivesSun(southWindows[i],spans))continue;
+      const list=lists[i],last=list.at(-1);
+      if(last&&last[1]===tick)last[1]++;
+      else list.push([tick,tick+1]);
+    }
+  }
+  return lists;
+}
+function annualClear(year){
+  const periods=[];
+  let total=0,previous=false;
+  for(let t=Date.UTC(year,0,1);t<Date.UTC(year+1,0,1);t+=86400000){
+    const day=new Date(t).toISOString().slice(0,10);
+    let clear=true;
+    for(let m=240;m<=1260;m++){
+      const pos=solarPosition(day,m/60);
+      if(pos.up>0&&pos.south>0&&!clearWindows(pos)){clear=false;break}
+    }
+    if(clear){
+      total++;
+      const stamp=day.slice(5).replace('-','/');
+      if(previous)periods.at(-1)[1]=stamp;
+      else periods.push([stamp,stamp]);
+    }
+    previous=clear;
+  }
+  return periods.map(([a,b])=>a===b?a:a+'–'+b).join('、')+'  ·  '+total+' 天';
+}
+let lastDayKey,lastYearKey,solarTimer;
+function updateSunReport(){
+  if(!$('#solarPanel').matches(':popover-open'))return;
+  const day=solarDate.value;
+  if(!day||!solarDate.validity.valid){
+    $('#sunDaily').textContent='请选择有效日期';
+    $('#sunYear').textContent='';
+    lastDayKey=lastYearKey='';
+    clearTimeout(solarTimer);
+    return;
+  }
+  const year=Number(day.slice(0,4));
+  const site=neighbors.map(b=>[b.near,b.roof].join('/')).join(',');
+  if(lastDayKey===day+site)return;
+  lastDayKey=day+site;
+  const ranges=daylightRanges(day);
+  const clock=tick=>new Date(Math.round(tick/10)*60000).toISOString().slice(11,16);
+  $('#sunDaily').innerHTML=[1,2,0,3].map(i=>{
+    const list=ranges[i],minutes=Math.round(list.reduce((v,[a,b])=>v+b-a,0)/10);
+    const times=list.map(([a,b])=>clock(a)+'–'+clock(b)).join('　')||'无符合时段';
+    const segments=list.map(([a,b])=>'<i style="left:'+((a-2400)/102)+'%;width:'+((b-a)/102)+'%"></i>').join('');
+    return '<section><b>'+(i===3?'三间南窗同时无遮挡':southWindows[i].name)+'</b><strong>'+Math.floor(minutes/60)+'小时'+minutes%60+'分</strong><div class="sunTrack">'+segments+'</div>'+times+'</section>';
+  }).join('');
+  const key=year+site;
+  if(key===lastYearKey)return;
+  lastYearKey=key;
+  clearTimeout(solarTimer);
+  $('#sunYear').textContent='计算中…';
+  solarTimer=setTimeout(()=>{
+    $('#sunYear').textContent=neighbors.some(b=>b.mesh.visible)?year+' 年 · '+annualClear(year):'未计前楼遮挡';
+  },140);
+}
+$('#solarPanel').addEventListener('toggle',updateSunReport);
+
+
 function windowShade(east,up,south,floor){
-  let min=Infinity,max=0;
-  const names=new Set();
+
   for(const b of neighbors){
     b.near=+$('#'+b.distanceId).value;
     b.roof=+$('#'+b.heightId).value-floor;
@@ -31,27 +128,14 @@ function windowShade(east,up,south,floor){
     b.mesh.scale.y=Math.max(.001,b.roof);
     b.mesh.position.set((b.left+b.right)/2,b.mesh.scale.y/2,6.3+b.near+b.depth/2);
   }
+  updateSunReport();
   if(south<=0||up<=0)return '';
-  // Trace rays from the three south windows to the near face or side of each block.
-  for(const [x,y,X] of WINS.filter(r=>r[1]===12400)){
-    for(let i=0;i<=40;i++){
-      const start=wx(x+(X-x)*i/40);
-      let shade=0,source='';
-      for(const b of neighbors){
-        if(!b.mesh.visible)continue;
-        const dx=east||1e-12;
-        const a=(b.left-start)/dx,c=(b.right-start)/dx;
-        const entry=Math.max(b.near/south,Math.min(a,c));
-        const exit=Math.min((b.near+b.depth)/south,Math.max(a,c));
-        const h=b.roof-entry*up;
-        if(entry<=exit&&h>shade){shade=h;source=b.name}
-      }
-      min=Math.min(min,shade);max=Math.max(max,shade);
-      if(shade>.12)names.add(source);
-    }
-  }
   if(!neighbors.some(b=>b.mesh.visible))return '未计前楼遮挡';
-  return max<=.12?'前楼未遮挡南窗':(min>=2.4?'南窗全部受遮挡':'南窗部分受遮挡')+' · '+[...names].join('、');
+  const pos={east,up,south};
+  const names=shadowsAt(pos,southWindows[0].sill).filter(s=>southWindows.some(w=>overlapsWindow(s,w))).map(s=>s.name);
+  if(!names.length)return '前楼未遮挡南窗';
+  const spans=shadowsAt(pos,2.4);
+  return (southWindows.some(w=>receivesSun(w,spans))?'南窗部分受遮挡':'南窗全部受遮挡')+' · '+names.join('、');
 }
 function shadeBox([x,y,X,Y],base,height){
   if(height<=0)return;

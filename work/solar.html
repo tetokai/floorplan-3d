@@ -1,13 +1,31 @@
     <div class="grp only3d"><button class="btn" popovertarget="solarPanel" data-en="Sunlight ▾">日照 ▾</button>
     <label class="range"><input type="range" aria-label="北京时间" id="sun" min="4" max="21" step=".08333333333333333" value="10" style="width:106px"><span id="sunT">10:00</span></label>
-    <div id="solarPanel" popover style="margin:0;inset:12% 12px auto auto;width:min(300px,84vw);max-height:75vh;overflow:auto;border:1px solid #d6cabe;border-radius:14px;padding:18px;background:#fffaf4;color:#473c31;box-shadow:0 10px 35px #281c1226;font:14px/1.9 system-ui;white-space:normal">
+    <div id="solarPanel" popover style="margin:0;inset:12% 12px auto auto;width:min(348px,90vw);max-height:83dvh;box-sizing:border-box;overflow:auto;border:1px solid #d6cabe;border-radius:14px;padding:18px;background:#fffaf4;color:#473c31;box-shadow:0 10px 35px #281c1226;font:14px/1.9 system-ui;white-space:normal">
     <button class="btn" style="float:right" popovertarget="solarPanel" aria-label="关闭">×</button>
     <b>北京 · 三楼日照</b><br>
-    <label>北京时间 <input type="date" id="solarDate"></label><br>
-    <span id="solarAngles"></span><br><strong id="solarStatus"></strong><hr>
+    <label>北京时间 <input type="date" id="solarDate" min="1900-01-01" max="2100-12-31"></label><br>
+    <span id="solarAngles"></span><br><strong id="solarStatus"></strong>
+    <style>
+    #solarPanel input{min-width:0;color:inherit;border:1px solid #d5c9b8;border-radius:5px;background:white;padding:3px}
+    #sunDaily section{margin:10px 0;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+    #sunDaily b,#sunDaily strong{font-size:14px}
+    #sunDaily strong{float:right;color:#95501d}
+    #sunDaily .sunTrack{height:6px;position:relative;background:#e9e1d7;border-radius:4px;overflow:hidden;margin:5px 0}
+    #sunDaily i{position:absolute;height:100%;background:#ce8432;border-radius:4px}
+    #solarPanel small{display:block;line-height:1.55;color:#756458}
+    #solarPanel summary{cursor:pointer;font-weight:600;margin:8px 0}
+    #sunYear{display:block;font-weight:600;color:#774219}
+    </style>
+    <hr><b>南窗直晒 · 当日估算</b>
+    <small>窗面有一部分能晒到太阳即计入。时间条从 04:00 到 21:00。</small>
+    <div id="sunDaily"></div>
+    <hr><b>三间南窗全天无遮挡</b>
+    <output id="sunYear" aria-live="polite"></output>
+    <small>仅统计太阳在南侧且高于地平线的时段。按三栋前楼估算，未计天气、退台、树木和其他建筑。</small>
+    <details><summary>楼高与间距设置</summary>
     <label>三楼地面离地 <input id="floorHeight" style="width:65px" type="number" step=".1" min="0" value="6.2"> m</label><hr>
 <div style="display:grid;grid-template-columns:1fr 72px 72px;gap:5px"><b>估算位置</b><span>楼高 m</span><span>南距 m</span>
 <span>正南</span><input aria-label="正南楼高" id="southHeight" type="number" min="0" step="any" value="29.8"><input aria-label="正南南距" id="southDistance" type="number" min="0" step="any" value="48">
 <span>东南近楼</span><input aria-label="东南近楼楼高" id="nearHeight" type="number" min="0" step="any" value="45.75"><input aria-label="东南近楼南距" id="nearDistance" type="number" min="0" step="any" value="16">
 <span>东南远楼</span><input aria-label="东南远楼楼高" id="farHeight" type="number" min="0" step="any" value="26.82"><input aria-label="东南远楼南距" id="farDistance" type="number" min="0" step="any" value="43">
-</div><small>按图上北、地坪齐平估算。南距为南窗至楼体北沿的南北向距离，并非斜距。楼高填 0 可排除该栋。未计退台、屋面构筑物、树木及其他楼栋。</small></div></div>
+</div><small>按图上北、地坪齐平估算。南距为南窗至楼体北沿的南北向距离，并非斜距。楼高填 0 可排除该栋。未计退台、屋面构筑物、树木及其他楼栋。</small></details></div></div>
