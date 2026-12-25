@@ -148,6 +148,29 @@ a[656]=a[656].replace("case 'cabinet': case 'shoecab': return rc(x,y,w,d,c) + ln
 a[741]=a[741].replace("font-size=\"${['pegunit','shoerack'].includes(f.type)?135:fs}\"","font-size=\"${['pegunit','shoerack'].includes(f.type)?135:f.name==='家庭储物中心'?66:fs}\"");
 a[1844]=a[1844].replace("const cm = mat(c, {roughness:.55}), fz = d/2 - .02;", "const cm = mat(c, {roughness:.55}), fz = d/2 - .02;\n"+read('storage.js'));
 a[1023]+=`\${f.name==='家庭储物中心'?'<div class="muted" style="margin:8px 0;line-height:1.65">'+tr('上层：酒水 · 备用餐具 · 囤货<br>中层：咖啡机 · 饮水机 · 茶具<br>下层：抽屉 · 零食 · 厨房小家电','Upper: wine · spare tableware · stock<br>Middle: coffee · water dispenser · tea set<br>Lower: drawers · snacks · small appliances')+'</div>':''}`;
+// Finishes for the photo-matched 3D view
+a[1645]=read('finishes.js')+'\n'+a[1645];
+a[1646]="  bathStone:{sx:.47,sy:.47,base:'#e3dcd4',grout:'#b8aca2',rough:.34},"+a[1646].replace("1.8, sy:.36, base:'#9a6f4b', rough:.5","1.02, sy:1.02, base:'#503a2c', rough:.43");
+a[1648]=a[1648].replace('#f2efe9','#e0d6cd').replace('#d9d2c4','#beb3a9').replace('#d3d8d4','#d7cdc3');
+a[1656]+="if(kind==='walnut')cv.height=1024;";
+a[1659]="  if(kind==='walnut')parquet(g,W);else "+a[1659];
+set(1673,1675,"  } else if (kind==='marble'||kind==='bathStone'||kind==='tile800'){stoneVeins(g,W,kind==='bathStone');");
+a[1683]+="if(kind==='walnut')t.rotation=Math.PI/4;";
+a[2293]=a[2293].replace('floorMat(state.rooms[r.id].mat)',"floorMat(r.id==='bath' && state.rooms[r.id].mat==='antislip'?'bathStone':state.rooms[r.id].mat)");
+a[1567]=a[1567].replace('#34312d','#483224').replace('#f4f1eb','#e6dace').replace('#5d6166','#564738');
+a[2397]=a[2397].replace('.5 + warm*.4','.25 + warm*.4');
+a[2398]=a[2398].replace('1.4 + Math.sin(Math.PI*t)*1.6','1.2 + Math.sin(Math.PI*t)*1.15');
+a[2399]=a[2399].replace('1.1','1.48');
+a[2401]=a[2401].replace('0xf2eee7','0xfff8f2');
+a[1944]=a[1944].replace('roughness:.35','roughness:.26,metalness:.64');
+a[1983]=a[1983].replace('mat(c, {roughness:.4})',"f.name==='岩板餐桌'&&c==='#dbd0bc'?floorMat('marble'):mat(c,{roughness:.4})");
+a[1801]=a[1801].replace("i ? '#efe7da' : darker(c, .7)","'#a35f39'");
+a[2267]="  if(['bed','sofa','armchair','table','coffeetable','chair','officechair','wardrobe','cabinet','nightstand','desk','dualdesk','bookshelf','vanity','bathtub','counter'].includes(f.type))contactShade(g,w,d);\n"+a[2267];
+// Start linked 3D previews overhead. Keep normal editor startup unchanged.
+a[1526]="const showroom = new URLSearchParams(location.search).get('view')==='3d';\n"+a[1526].replace('labels:true','labels:!showroom');
+a[2453]=a[2453].replace('B = isoFrom(A)','B = showroom ? topWhole() : isoFrom(A)');
+a[2424]=a[2424].replace('0, 19, 1e-4','0, Math.max(19,18.7*SH()/SW()), 1e-4');
+a[2670]+="\nif(showroom){document.querySelector('[data-t=labels]').classList.remove('on');requestAnimationFrame(()=>setView('3d'));}";
 let html=a.join('\n').replace(/<script type="importmap">[\s\S]*?<\/script>/,'')
 .replace('huxing-design-v1','ljf-e165-left-south-v2').replaceAll('户型装修设计','中海丽金府 · E 户型').replace('三室两厅两卫 · 装修设计','中海丽金府 · E 户型').replace('3BR 2LR 2BA · Interior Design','Splendor Mansion · E')
 .replace('原始户型 1:60','E 165 m²').replace(/（与原始?户?型?图同比例）| \(same scale as the original plan\)/g,'')
@@ -234,11 +257,26 @@ html=html.replace('ljf-e165-left-south-v2','ljf-e165-living-v11')
 }
 html=html.replace("'餐边柜':'Sideboard'","'餐边柜':'Sideboard', '家庭储物中心':'Family Storage Center'")
  .replace("for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';","for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='餐边柜'&&f.cx===8580&&f.cy===6580)f.name='家庭储物中心';");
+// Only migrate untouched coordinates from the previous default layout.
+html=html.replace(" if (s && Array.isArray(s.furniture)) return fixState(s);",`
+    if(s && Array.isArray(s.furniture)){
+      const at=(type,x,y,w,d,rot)=>s.furniture.find(f=>f.type===type&&f.cx===x&&f.cy===y&&f.w===w&&f.d===d&&f.rot===rot);
+      const shower=at('shower',11080,6220,1050,1080,0);
+      if(shower&&at('bathtub',12070,6610,1680,780,90))Object.assign(shower,{cx:11117.5,w:1125});
+      if(at('dualdesk',8850,1680,2960,700,90)){
+        for(const [oldY,newY] of [[1060,940],[2460,2420]]){
+          const chair=at('officechair',8090,oldY,620,620,270);
+          if(chair)chair.cy=newY;
+        }
+      }
+      return fixState(s);
+    }`);
 const mod=html.split('<script type="module">')[1].split('</script>')[0];
 const bundle=require('esbuild').buildSync({stdin:{contents:mod,resolveDir:process.cwd()},nodePaths:[process.env.NODE_PATH],minify:true,bundle:true,write:false,format:'iife'}).outputFiles[0].text;
 html=html.replace(mod,()=>bundle).replace('<html',()=> '<!--\n'+read('fork/LICENSE')+'\nThree.js\n'+read(process.env.NODE_PATH+'/three/LICENSE')+'\n-->\n<html');
 html=html.replace('    <div class="grp only2d" id="tools">','    <a class="btn" style="background:#795438;color:white;text-decoration:none" target="_blank" rel="noopener" data-en="Render" href="warm.html">效果图</a>\n    <div class="grp only2d" id="tools">');
 fs.writeFileSync('../outputs/index.html',html.replace('href="warm.html"','href="../warm.html"'));
+fs.writeFileSync('../index.html',html);
 
 
 
