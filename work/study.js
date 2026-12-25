@@ -1,16 +1,44 @@
     case 'dualdesk': {
-      const oak=woodM(c), metal=blackMetal(), warm=glowMat('#fff8df','#ffdfaa',1.4);
-      g.add(rbox(w,.035,d,oak,0,.715,0,.006),box(w-.12,.055,.04,metal,0,.65,bz+.06));
-      for(const x of [0,w/2-.05,-w/2+.05]){
-        for(const z of [bz+.06,d/2-.06])g.add(box(.04,.715,.04,metal,x,0,z));
-        g.add(box(.04,.035,d-.08,metal,x,0,0));
+      const oak=woodM(c), metal=blackMetal(), steel=mat('#d8dadc',{metalness:.78,roughness:.26}), warm=glowMat('#fff8df','#ffdfaa',1.4);
+      const topY=.92;                                   // 桌面顶面（半站立高度，示意升降行程）
+      // 桌面与横梁
+      g.add(rbox(w,.04,d,oak,0,topY-.04,0,.008),box(w-.14,.06,.06,metal,0,topY-.10,0));
+      // 三组双节电动升降立柱 + 地脚
+      for(const x of [0,w/2-.09,-w/2+.09]){
+        g.add(rbox(.11,.03,.64,metal,x,0,0,.01),box(.088,.61,.088,metal,x,.03,0),
+          box(.062,.28,.062,steel,x,.60,0),box(.104,.024,.104,metal,x,.61,0),
+          box(.16,.016,.16,metal,x,topY-.056,0));
       }
+      // 手控器（桌沿右下，带高度显示）
+      const px=w/2-.52;
+      g.add(rbox(.16,.03,.05,mat('#2b2c2e',{roughness:.35}),px,topY-.082,d/2-.028,.008),
+        box(.052,.016,.002,glowMat('#9fd8ff','#5fb8ff',1.3),px-.035,topY-.072,d/2-.001),
+        box(.012,.012,.002,'#8a8d90',px+.02,topY-.07,d/2-.001),
+        box(.012,.012,.002,'#8a8d90',px+.04,topY-.07,d/2-.001),
+        box(.012,.012,.002,'#c9a36a',px+.06,topY-.07,d/2-.001));
+      // 桌下走线槽
+      g.add(box(w*.5,.06,.12,mat('#2a2b2d',{roughness:.6}),0,topY-.17,bz+.20));
       for(const x of [-w/4,w/4]){
-        g.add(box(.84,.004,.36,'#363938',x,.75,.14),box(.42,.017,.135,'#171c20',x,.754,.14),
-          blob(.035,.021,.055,'#181818',x+.31,.77,.14),
-          box(.24,.012,.18,metal,x,.75,bz+.16),box(.045,.26,.04,metal,x,.76,bz+.14),
-          rbox(.686,.398,.032,metal,x,.91,bz+.16,.009),box(.666,.376,.003,screenMat(x<0?'#284854':'#263448'),x,.921,bz+.178));
-        for(let i=0;i<5;i++)for(let j=0;j<15;j++)g.add(box(.023,.004,.02,'#656464',x+(j-7)*.027,.771,.14+(i-2)*.025));
+        // 桌垫 / 键盘 / 鼠标 / 水杯
+        g.add(box(.86,.004,.36,'#363938',x,topY,.15),box(.43,.017,.135,'#171c20',x,topY+.004,.15),
+          blob(.035,.021,.055,'#181818',x+.31,topY+.021,.15));
+        for(let i=0;i<5;i++)for(let j=0;j<15;j++)g.add(box(.023,.004,.02,'#656464',x+(j-7)*.027,topY+.021,.15+(i-2)*.025));
+        g.add(cyl(.038,.034,.095,ceramic(),x-.38,topY,.27,20),cyl(.034,.034,.004,mat('#6b4a2f',{roughness:.3}),x-.38,topY+.075,.27,20));
+        // 显示器（气动升降臂悬挂）
+        const my=topY+.36,mz=-.12;
+        g.add(rbox(.686,.398,.028,metal,x,my-.199,mz,.009),box(.666,.376,.003,screenMat(x<0?'#284854':'#263448'),x,my-.188,mz+.0155));
+        // 桌沿夹具 + 立柱
+        g.add(box(.08,.10,.055,metal,x,topY-.095,bz+.028),rbox(.05,.035,.085,metal,x,topY-.13,bz+.028,.006),
+          cyl(.024,.028,.17,metal,x,topY,bz+.06,20));
+        // 下臂（含气弹簧，向桌中缝摆出）+ 肘关节 + 上臂 + VESA 背板
+        const s=-Math.sign(x),A=[x,topY+.15,bz+.06],B=[x+s*.40,topY+.34,bz+.10],C=[x+s*.04,my+.10,bz+.19];
+        g.add(rod(A,B,.020,metal),
+          rod([A[0]+s*.03,A[1]-.012,A[2]-.022],[A[0]+s*.278,A[1]+.098,A[2]-.022],.008,steel),
+          rod([A[0]+s*.03,A[1]-.012,A[2]-.022],[A[0]+s*.17,A[1]+.046,A[2]-.022],.014,metal),
+          rod([B[0]-.032,B[1],B[2]],[B[0]+.032,B[1],B[2]],.027,metal),
+          rod(B,C,.019,metal),
+          rod([C[0]-.028,C[1],C[2]],[C[0]+.028,C[1],C[2]],.023,metal),
+          box(.13,.13,.016,metal,x,my-.065,mz-.036),box(.06,.06,.05,metal,x,my+.03,mz-.04));
       }
       const board=mat('#27282b',{roughness:.7});
       g.add(box(w*.4,.78,.032,board,-w*.265,1.41,bz+.024),box(w*.4,.012,.025,glowMat('#a19bff','#5947ff',1.5),-w*.265,2.19,bz+.024));

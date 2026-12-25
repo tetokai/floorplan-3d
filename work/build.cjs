@@ -46,7 +46,7 @@ a[2003]=`      if(f.name==='转角地柜'){
 a[2365]=`  const tag=document.createElement('div');tag.className='rlabel';tag.style.color='#8a4824';tag.style.border='1px dashed #ac734c';tag.textContent='步入式换衣间';
   const note=new CSS2DObject(tag);note.position.set(wx(11675),opt.cut+.16,wz(8080));note.visible=labelG.visible;labelG.add(note);
 `+a[2365];
-a[496]=a[496].replace("['desk','长书桌'", "['dualdesk','双人工作台',2600,700,'#b89069'],['desk','长书桌'");
+a[496]=a[496].replace("['desk','长书桌'", "['dualdesk','双人升降桌',2600,700,'#b89069'],['desk','长书桌'");
 a[658]=`    case 'dualdesk': return rc(x,y,w,d,c,'rx="20"')+[-w/4,w/4].map(cx=>rc(cx-340,y+100,680,40,'#252628')+rc(cx-220,y+d*.58,440,140,'#454545')).join('');
 `+a[658];
 a[1886]=read('utility.js')+'\n'+read('study.js')+'\n'+read('tall.js')+'\n'+a[1886];
@@ -253,8 +253,8 @@ html=html.replace('ljf-e165-left-south-v2','ljf-e165-living-v11')
       }
       if(Array.isArray(s?.furniture)){
         const defs=defaultFurniture();
-        const replaceNames=['岩板餐桌','餐椅','双人工作台','书房矮柜','整墙书柜','绿植','阅读灯'];
-        const inTarget=f=>(f.name==='岩板餐桌'||(f.name==='餐椅'&&f.cy>=5500&&f.cy<=7600)||(f.name==='双人工作台'&&f.cx>7000)||f.name==='书房矮柜'||f.name==='整墙书柜'||(f.name==='绿植'&&f.cy<1500)||(f.name==='阅读灯'&&f.cy<1500));
+        const replaceNames=['岩板餐桌','餐椅','双人工作台','双人升降桌','书房矮柜','整墙书柜','绿植','阅读灯'];
+        const inTarget=f=>(f.name==='岩板餐桌'||(f.name==='餐椅'&&f.cy>=5500&&f.cy<=7600)||((f.name==='双人工作台'||f.name==='双人升降桌')&&f.cx>7000)||f.name==='书房矮柜'||f.name==='整墙书柜'||(f.name==='绿植'&&f.cy<1500)||(f.name==='阅读灯'&&f.cy<1500));
         s.furniture=s.furniture.filter(f=>!inTarget(f)).concat(defs.filter(inTarget));
       }
       }
@@ -266,8 +266,8 @@ html=html.replace('ljf-e165-left-south-v2','ljf-e165-living-v11')
     }
     for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';`);
 }
-html=html.replace("'餐边柜':'Sideboard'","'餐边柜':'Sideboard', '家庭储物中心':'Family Storage Center', '高低柜':'High-Low Cabinet'")
- .replace("for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';","for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='餐边柜'&&f.cx===8580&&f.cy===6580)f.name='家庭储物中心';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='标准储物柜'&&f.cx===3500&&f.cy===9950)f.name='高低柜';");
+html=html.replace("'餐边柜':'Sideboard'","'餐边柜':'Sideboard', '家庭储物中心':'Family Storage Center', '高低柜':'High-Low Cabinet', '双人升降桌':'Dual Standing Desk'")
+ .replace("for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';","for(const f of s?.furniture||[])if(f.type==='backcab'&&f.name==='沙发背柜')f.name='高低书柜';for(const f of s?.furniture||[])if(f.type==='dualdesk'&&f.name==='双人工作台')f.name='双人升降桌';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='餐边柜'&&f.cx===8580&&f.cy===6580)f.name='家庭储物中心';for(const f of s?.furniture||[])if(f.type==='cabinet'&&f.name==='标准储物柜'&&f.cx===3500&&f.cy===9950)f.name='高低柜';");
 // Only migrate untouched coordinates from the previous default layout.
 html=html.replace(" if (s && Array.isArray(s.furniture)) return fixState(s);",`
     if(s && Array.isArray(s.furniture)){
